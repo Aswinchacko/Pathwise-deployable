@@ -188,10 +188,15 @@ sudo su
     ┌────┴────┬───────────┴────┐
 ┌───▼────┐ ┌─▼────────┐ ┌──▼────────┐
 │Resume  │ │Subscribe │ │Resources  │
-│8007    │ │8005      │ │8001       │
+│8005    │ │8012      │ │8010       │
 └────────┘ └──────────┘ └───────────┘
          │
     ┌────▼────────────┐
+    │ Micro-learning │
+    │ Port 8008      │
+    └────────┬────────┘
+             │
+    ┌────────▼────────┐
     │  MongoDB        │
     │  Port 27017     │
     └─────────────────┘
@@ -287,7 +292,7 @@ sudo swapon /swapfile
 ```bash
 # Check individual service health
 curl http://localhost/health
-curl http://localhost:5000/health
+curl http://localhost:5000/api/health
 curl http://localhost:8000/health
 
 # Rebuild unhealthy service
@@ -389,9 +394,10 @@ echo "Resources:    http://localhost/api/resources"
 | Jobs | 5007 | /api/jobs |
 | Mentors | 8006 | /api/mentors |
 | Projects | 8003 | /api/projects |
-| Resume | 8007 | /api/resume |
-| Subscription | 8005 | /api/subscription |
-| Resources | 8001 | /api/resources |
+| Resume | 8005 | /api/resume |
+| Subscription | 8012 | /api/subscription |
+| Resources | 8010 | /api/resources |
+| Micro-learning | 8008 | /api/v1/microlearning |
 | Nginx | 80/443 | localhost |
 
 ---

@@ -138,7 +138,7 @@ function buildServiceList() {
     },
     {
       name: 'Resume Parser',
-      healthUrl: process.env.HEALTH_RESUME_PARSER_URL || 'http://127.0.0.1:8007/health'
+      healthUrl: process.env.HEALTH_RESUME_PARSER_URL || 'http://127.0.0.1:8005/health'
     }
   ]
 }

@@ -21,12 +21,12 @@ RUN pip install --no-cache-dir -r requirements.txt
 # Copy application code
 COPY . .
 
-# Expose port
-EXPOSE 8007
+# Expose port (compose sets PORT=8005 — matches main.py default)
+EXPOSE 8005
 
 # Health check
 HEALTHCHECK --interval=30s --timeout=10s --start-period=5s --retries=3 \
-  CMD curl -f http://localhost:8007/health || exit 1
+  CMD curl -f http://localhost:8005/health || exit 1
 
 # Run the application
 CMD ["python", "main.py"]

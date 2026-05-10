@@ -13,7 +13,7 @@ load_dotenv()
 
 SUBSCRIPTION_SERVICE_URL = os.getenv(
     "SUBSCRIPTION_SERVICE_URL",
-    "http://localhost:8005",
+    "http://localhost:8012",
 )
 
 class SubscriptionMiddleware:
@@ -127,7 +127,7 @@ def create_express_middleware():
     return """
 const axios = require('axios');
 
-const SUBSCRIPTION_SERVICE_URL = process.env.SUBSCRIPTION_SERVICE_URL || 'http://localhost:8005';
+const SUBSCRIPTION_SERVICE_URL = process.env.SUBSCRIPTION_SERVICE_URL || 'http://localhost:8012';
 
 const checkSubscription = (feature) => {
   return async (req, res, next) => {

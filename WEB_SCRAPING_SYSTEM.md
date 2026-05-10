@@ -106,7 +106,7 @@ MAX_CONCURRENT_REQUESTS=5
 
 Add to your dashboard `.env`:
 ```env
-VITE_RESOURCES_API_URL=http://localhost:8001
+VITE_RESOURCES_API_URL=http://localhost:8010
 ```
 
 ## 📖 Usage Guide
@@ -136,7 +136,7 @@ const result = await resourcesService.scrapeSpecificUrl(
 
 **Scrape resources by topic:**
 ```bash
-curl -X POST http://localhost:8001/api/scraping/resources \
+curl -X POST http://localhost:8010/api/scraping/resources \
   -H "Content-Type: application/json" \
   -d '{
     "query": "machine learning python",
@@ -147,7 +147,7 @@ curl -X POST http://localhost:8001/api/scraping/resources \
 
 **Scrape specific URL:**
 ```bash
-curl -X POST http://localhost:8001/api/scraping/url \
+curl -X POST http://localhost:8010/api/scraping/url \
   -H "Content-Type: application/json" \
   -d '{
     "url": "https://python.org/tutorial",
@@ -159,7 +159,7 @@ curl -X POST http://localhost:8001/api/scraping/url \
 ### 3. Bulk Scraping
 
 ```bash
-curl -X POST http://localhost:8001/api/scraping/bulk \
+curl -X POST http://localhost:8010/api/scraping/bulk \
   -H "Content-Type: application/json" \
   -d '{
     "queries": ["React hooks", "Vue composition API", "Angular signals"],

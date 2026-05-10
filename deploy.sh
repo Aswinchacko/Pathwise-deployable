@@ -60,19 +60,35 @@ sleep 10
 # Check service health
 echo -e "${BLUE}🔍 Checking service health...${NC}"
 
-services=("mongodb" "auth-service" "roadmap-api" "chatbot-service" "job-agent" "mentor-service" "project-service" "resume-parser" "subscription-service" "resources-service" "nginx")
+# docker-compose `container_name` values (not service keys)
+containers=(
+  "pathwise-mongodb:mongodb"
+  "pathwise-auth:auth-service"
+  "pathwise-roadmap:roadmap-api"
+  "pathwise-chatbot:chatbot-service"
+  "pathwise-jobs:job-agent"
+  "pathwise-mentors:mentor-service"
+  "pathwise-projects:project-service"
+  "pathwise-resume:resume-parser"
+  "pathwise-subscription:subscription-service"
+  "pathwise-resources:resources-service"
+  "pathwise-microlearning:microlearning-service"
+  "pathwise-nginx:nginx"
+)
 
-for service in "${services[@]}"; do
-    status=$(docker inspect --format='{{.State.Health.Status}}' pathwise-${service} 2>/dev/null || echo "no-health-check")
-    
+for entry in "${containers[@]}"; do
+    cname="${entry%%:*}"
+    label="${entry##*:}"
+    status=$(docker inspect --format='{{.State.Health.Status}}' "$cname" 2>/dev/null || echo "no-health-check")
+
     if [ "$status" = "healthy" ] || [ "$status" = "no-health-check" ]; then
-        if docker ps | grep -q pathwise-${service}; then
-            echo -e "${GREEN}✅ ${service} is running${NC}"
+        if docker ps --format '{{.Names}}' | grep -qx "$cname"; then
+            echo -e "${GREEN}✅ ${label} (${cname}) is running${NC}"
         else
-            echo -e "${RED}❌ ${service} is not running${NC}"
+            echo -e "${RED}❌ ${label} (${cname}) is not running${NC}"
         fi
     else
-        echo -e "${YELLOW}⚠️  ${service} status: ${status}${NC}"
+        echo -e "${YELLOW}⚠️  ${label} (${cname}) status: ${status}${NC}"
     fi
 done
 

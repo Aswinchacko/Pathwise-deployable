@@ -123,9 +123,10 @@ nano .env  # Add production credentials
 | Jobs | 5007 | `/api/jobs` | Job search |
 | Mentors | 8006 | `/api/mentors` | Find mentors |
 | Projects | 8003 | `/api/projects` | Projects |
-| Resume | 8007 | `/api/resume` | Parse resumes |
-| Subscription | 8005 | `/api/subscription` | Payments |
-| Resources | 8001 | `/api/resources` | Resources |
+| Resume | 8005 | `/api/resume` | Parse resumes |
+| Subscription | 8012 | `/api/subscription` | Payments |
+| Resources | 8010 | `/api/resources` | Resources |
+| Micro-learning | 8008 | `/api/v1/microlearning` | Micro-learning |
 | MongoDB | 27017 | Internal | Database |
 
 ---

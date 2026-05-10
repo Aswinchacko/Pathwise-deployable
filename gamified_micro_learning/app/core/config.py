@@ -19,7 +19,7 @@ class Settings(BaseSettings):
     # AI
     GROQ_API_KEY: str
 
-    # Server (8008 = Docker stack; avoids collision with resume-parser on 8007)
+    # Server (8008 = Docker stack; resume-parser uses 8005 in compose / main.py default)
     PORT: int = 8008
     HOST: str = "0.0.0.0"
     DEBUG: bool = False

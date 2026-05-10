@@ -8,6 +8,8 @@ from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
 from typing import Optional, List, Dict, Any
 from pymongo import MongoClient
+from bson import ObjectId
+from bson.errors import InvalidId
 import time
 import random
 import re
@@ -473,7 +475,7 @@ def generate_realistic_mentors(goal: str, domain: str, limit: int) -> List[dict]
     domain_lower = domain.lower()
     config = None
     for key in domain_data:
-        if key in domain_lower or key in goal.lower():
+        if key in domain_lower or key in goal_lower:
             config = domain_data[key]
             break
     
@@ -517,7 +519,7 @@ def generate_realistic_mentors(goal: str, domain: str, limit: int) -> List[dict]
             "location": location,
             "profile_url": f"https://www.linkedin.com/in/{name_slug}-{random.randint(100, 999)}",
             "headline": f"{title} at {company}",
-            "about": f"{experience_years}+ years experienced {title} specializing in {', '.join(selected_skills[:3])}. Passionate about {domain.lower()} and mentoring aspiring developers. Open to networking and helping others grow in tech.",
+            "about": f"{experience_years}+ years experienced {title} specializing in {', '.join(selected_skills[:3])}. Passionate about {(domain or 'technology').lower()} and mentoring aspiring developers. Open to networking and helping others grow in tech.",
             "experience_years": experience_years,
             "connections": f"{random.choice([500, 1000, 1500, 2000])}+",
             "avatar_url": f"https://ui-avatars.com/api/?name={name}&size=200&background=random&color=fff",
@@ -554,8 +556,8 @@ class LinkedInScraper:
             'design': ['figma', 'adobe xd', 'sketch', 'ui', 'ux', 'user experience', 'prototyping']
         }
         
-        goal_lower = goal.lower()
-        domain_lower = domain.lower()
+        goal_lower = (goal or "").lower()
+        domain_lower = (domain or "").lower()
         
         # Extract specific technologies mentioned in goal (prioritize actual goal text)
         extracted = []
@@ -1002,20 +1004,36 @@ async def scrape_mentors(request: MentorRequest):
         raise HTTPException(status_code=503, detail="MongoDB not connected")
     
     try:
-        # 1. Fetch user's latest roadmap from MongoDB
+        # 1. Fetch user's latest roadmap from MongoDB.
+        # user_id may be stored as str or ObjectId (roadmap_api writes both shapes);
+        # source may be 'user_generated' OR 'chat_generated' (chatbot-built roadmaps).
+        uid_str = str(request.user_id).strip() if request.user_id is not None else ""
+        user_clauses = [{"user_id": uid_str}, {"user_id": request.user_id}]
+        if uid_str and ObjectId.is_valid(uid_str):
+            try:
+                user_clauses.append({"user_id": ObjectId(uid_str)})
+            except (InvalidId, TypeError):
+                pass
+
         user_roadmap = roadmap_collection.find_one(
-            {"user_id": request.user_id, "source": "user_generated"},
+            {
+                "source": {"$in": ["user_generated", "chat_generated"]},
+                "$or": user_clauses,
+            },
             sort=[("created_at", -1)]
         )
-        
+
         if not user_roadmap:
+            any_count = roadmap_collection.count_documents({"$or": user_clauses})
+            print(f"[404] no user/chat-generated roadmap for user_id={request.user_id!r} (any-source count={any_count})")
             raise HTTPException(
                 status_code=404,
                 detail="No roadmap found for user. Please create a roadmap first."
             )
         
-        roadmap_goal = user_roadmap.get('goal', '')
-        domain = user_roadmap.get('domain', '')
+        # BSON null yields Python None — normalize so .lower() never blows up
+        roadmap_goal = str(user_roadmap.get('goal') or '').strip()
+        domain = str(user_roadmap.get('domain') or '').strip()
         
         # Create more specific search query from roadmap goal and domain
         # Extract key technologies/skills from the goal
@@ -1134,19 +1152,30 @@ async def clear_mentor_cache(user_id: str):
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))
 
-@app.get("/api/mentors/health")
-async def health_check():
-    """Check service health"""
+def _mentor_health_payload() -> dict:
     return {
         "service": "AI-Powered Mentor Search Service",
         "status": "healthy",
         "mongodb": "connected" if mongo_client else "disconnected",
         "ai_search": "enabled" if GROQ_API_KEY else "disabled",
         "groq_api": "configured" if GROQ_API_KEY else "not_configured",
-        "search_mode": "ai" if GROQ_API_KEY else "static"
+        "search_mode": "ai" if GROQ_API_KEY else "static",
     }
+
+
+@app.get("/health")
+async def health_root():
+    """Docker/nginx-style health (Compose healthcheck, probes)."""
+    return _mentor_health_payload()
+
+
+@app.get("/api/mentors/health")
+async def health_check():
+    """Check service health"""
+    return _mentor_health_payload()
 
 if __name__ == "__main__":
     import uvicorn
-    uvicorn.run(app, host="0.0.0.0", port=8001)
+    _port = int(os.getenv("PORT", "8001"))
+    uvicorn.run(app, host="0.0.0.0", port=_port)
 

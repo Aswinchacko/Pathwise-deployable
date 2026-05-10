@@ -161,7 +161,7 @@ async function runAllTests() {
     console.log('\n🎉 All tests passed! Web scraping system is working correctly.');
   } else {
     console.log('\n⚠️  Some tests failed. Check the logs above for details.');
-    console.log('💡 Make sure the resources service is running on port 8001');
+    console.log('💡 Make sure the resources service is running on port 8010');
     console.log('💡 Check your MongoDB connection and environment variables');
   }
 }

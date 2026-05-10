@@ -6,7 +6,7 @@ Six **separate** test classes (`TC01_…`–`TC06_…`) for the PathWise dashboa
 
 - Java 17+, Maven, Google Chrome installed
 - Dashboard running (default `http://localhost:5173`)
-- Backend services as needed (auth `5000`, roadmap `8000`, project recommendations `5003`, resume `8005`, micro-learning `8006`, chatbot `8004`, mentors scrape uses resources `8001` per [Mentors.jsx](../dashboard/src/pages/Mentors.jsx))
+- Backend services as needed (auth `5000`, roadmap `8000`, project recommendations `5003` local / `8003` Docker, resume `8005`, micro-learning `8008`, mentors `8001` dev / `8006` Docker, chatbot `8004`, resources `8010` per [dashboard `.env`](../dashboard/.env.example))
 
 ## Credentials
 

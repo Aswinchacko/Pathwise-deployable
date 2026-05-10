@@ -8,7 +8,7 @@ import json
 from datetime import datetime
 
 # Configuration
-SUBSCRIPTION_API = "http://localhost:8005/api/subscription"
+SUBSCRIPTION_API = "http://localhost:8012/api/subscription"
 TEST_USER_ID = "6756b1e37ef7c53a58c7f77f"  # Replace with actual user ID
 
 def print_section(title):
@@ -195,7 +195,7 @@ def run_all_tests():
 
 if __name__ == "__main__":
     print("\n⚠️  IMPORTANT NOTES:")
-    print("  1. Make sure subscription service is running on port 8005")
+    print("  1. Make sure subscription service is running on port 8012")
     print("  2. Replace TEST_USER_ID with a valid user ID from your database")
     print("  3. This will create a dummy payment and upgrade the user to premium")
     print("  4. Check MongoDB after running to verify database updates")

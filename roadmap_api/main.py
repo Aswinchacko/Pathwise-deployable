@@ -524,8 +524,26 @@ def find_best_roadmap(goal: str, domain: Optional[str] = None) -> Tuple[dict, fl
             # Fallback to all roadmaps if domain filter returns nothing
             roadmaps = list(roadmap_collection.find({"source": "csv_import"}))
         
+        # Empty CSV seed (fresh Atlas, wrong cwd, or missing files) — still generate via Groq;
+        # dataset_similarity / optional ROADMAP_PREFER_DATASET_MATCH use this placeholder.
         if not roadmaps:
-            raise HTTPException(status_code=500, detail="No roadmaps available in database")
+            synthetic = {
+                "_id": None,
+                "goal": "",
+                "domain": domain or "General",
+                "steps": [{"category": "Foundation", "skills": ["Clarify scope and outcomes"]}],
+                "roadmap_text": "",
+                "difficulty": "Intermediate",
+                "estimated_hours": 120,
+                "prerequisites": "",
+                "learning_outcomes": "",
+                "source": "csv_import",
+            }
+            print(
+                "No csv_import roadmaps in MongoDB — using synthetic match so Groq generation can proceed "
+                "(seed CSVs or fix working directory if you want dataset-backed matching)."
+            )
+            return synthetic, 0.0
         
         # Enhanced keyword mappings with synonyms and related terms
         goal_lower = goal.lower()
@@ -697,7 +715,7 @@ async def initialize_microlearning(roadmap_id: str, steps: List[dict]):
             
         async with httpx.AsyncClient(timeout=8.0) as client:
             ml_base = os.environ.get(
-                "MICROLEARNING_SERVICE_URL", "http://localhost:8007"
+                "MICROLEARNING_SERVICE_URL", "http://localhost:8008"
             ).rstrip("/")
             url = f"{ml_base}/api/v1/microlearning/initialize-structure"
             print(f"Initializing microlearning for {roadmap_id} at {url}")
@@ -846,7 +864,7 @@ async def generate_roadmap(request: RoadmapRequest):
                 response.id = existing_roadmap["roadmap_id"]
                 response.roadmap_id = existing_roadmap["roadmap_id"]
                 
-                # Micro-learning is best-effort; do not block HTTP response on port 8007
+                # Micro-learning is best-effort; do not block HTTP response on micro-learning (8008)
                 asyncio.create_task(initialize_microlearning(response.id, steps))
             else:
                 # Insert new roadmap

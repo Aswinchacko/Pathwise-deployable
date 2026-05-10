@@ -8,7 +8,7 @@ import json
 import time
 
 # Configuration
-SUBSCRIPTION_SERVICE_URL = "http://localhost:8006"
+SUBSCRIPTION_SERVICE_URL = "http://localhost:8012"
 TEST_USER_ID = "test_user_123"
 
 def test_subscription_cancellation():

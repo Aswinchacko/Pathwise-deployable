@@ -417,17 +417,17 @@ async def root():
 
 @app.get("/health")
 async def health_check():
-    """Health check endpoint — reflects real DB availability for admin probes."""
-    mongo_status = "connected" if chats_collection is not None else "disconnected"
+    """Health for probes + dashboard: unhealthy only if Groq missing (chat cannot run). Mongo uses memory fallback."""
+    mongo_status = "connected" if chats_collection is not None else "memory_fallback"
     groq_status = "configured" if get_groq_api_key() else "not_configured"
     ts = datetime.now().isoformat()
-    if mongo_status != "connected":
+    if groq_status != "configured":
         return {
             "status": "unhealthy",
             "mongodb": mongo_status,
             "groq_api": groq_status,
             "timestamp": ts,
-            "detail": "MongoDB not connected; chat persistence unavailable",
+            "detail": "GROQ_API_KEY not set",
         }
     return {
         "status": "healthy",

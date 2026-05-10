@@ -5,8 +5,8 @@ Handles subscription plans, payments, and feature access control
 
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
-from pydantic import BaseModel, ConfigDict, Field
-from typing import List, Dict, Any, Optional, Union, Tuple
+from pydantic import BaseModel, BeforeValidator, ConfigDict, Field
+from typing import Annotated, Any, Dict, List, Optional, Tuple, Union
 from datetime import datetime, timedelta
 import os
 from pathlib import Path
@@ -15,8 +15,36 @@ from bson import ObjectId
 import uvicorn
 from dotenv import load_dotenv
 import secrets
+import logging
 
 import httpx
+
+logger = logging.getLogger(__name__)
+
+
+def _normalize_user_id(v: Any) -> str:
+    """Accept string, number, or BSON-style {\"$oid\": \"...\"} from broken client JSON."""
+    if v is None:
+        raise ValueError("user_id is required")
+    if isinstance(v, dict) and "$oid" in v:
+        v = v["$oid"]
+    s = str(v).strip()
+    if not s:
+        raise ValueError("user_id is required")
+    return s
+
+
+def _normalize_plan_field(v: Any) -> str:
+    if v is None:
+        raise ValueError("plan is required")
+    s = str(v).strip()
+    if not s:
+        raise ValueError("plan is required")
+    return s
+
+
+UserIdField = Annotated[str, BeforeValidator(_normalize_user_id)]
+PlanIdField = Annotated[str, BeforeValidator(_normalize_plan_field)]
 
 # Load .env from this package (VS / Notepad sometimes save as UTF-16 — try several encodings)
 _SERVICE_DIR = Path(__file__).resolve().parent
@@ -198,7 +226,9 @@ def normalize_plan_id(plan: Union[str, None]) -> str:
 
 
 # MongoDB connection
-MONGODB_URL = os.getenv("MONGODB_URL", "mongodb://localhost:27017")
+MONGODB_URL = os.getenv("MONGODB_URI") or os.getenv(
+    "MONGODB_URL", "mongodb://localhost:27017"
+)
 client = AsyncIOMotorClient(MONGODB_URL)
 db = client.pathwise
 subscriptions_collection = db.subscriptions
@@ -300,21 +330,25 @@ class UserSubscription(BaseModel):
 
 
 class CreateOrderRequest(BaseModel):
-    user_id: str
-    plan: str
+    model_config = ConfigDict(extra="ignore")
+
+    user_id: UserIdField
+    plan: PlanIdField
     email: Optional[str] = None
     name: Optional[str] = None
     contact: Optional[str] = None
 
 
 class CapturePaymentRequest(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+
     paypal_order_id: str
-    user_id: str
-    plan: str = Field(..., description="Target plan id, e.g. premium or enterprise")
+    user_id: UserIdField
+    plan: PlanIdField = Field(..., description="Target plan id, e.g. premium or enterprise")
 
 class PaymentRequest(BaseModel):
-    user_id: str
-    plan: str
+    user_id: UserIdField
+    plan: PlanIdField
     payment_method: str
     card_number: str
     expiry_month: str
@@ -493,7 +527,28 @@ async def create_payment_order(request: CreateOrderRequest):
                 "mock_checkout": True,
             }
 
-        paypal_order_id = await paypal_create_remote_order(plan_id, request.user_id)
+        try:
+            paypal_order_id = await paypal_create_remote_order(plan_id, request.user_id)
+        except HTTPException:
+            raise
+        except Exception as e:
+            # httpx errors, TLS, DNS, PayPal downtime — don't 500 the dashboard in dev
+            logger.warning(
+                "PayPal remote create-order failed; falling back to mock checkout: %s",
+                e,
+                exc_info=True,
+            )
+            mock_id = f"MOCK-{secrets.token_hex(10)}"
+            return {
+                "provider": "paypal",
+                "paypal_order_id": mock_id,
+                "currency": charge_currency,
+                "amount": amount_str,
+                "description": f"{plan_data['name']} — monthly",
+                "paypal_client_id": PAYPAL_CLIENT_ID or "mock",
+                "mock_checkout": True,
+            }
+
         return {
             "provider": "paypal",
             "paypal_order_id": paypal_order_id,
@@ -507,6 +562,7 @@ async def create_payment_order(request: CreateOrderRequest):
     except HTTPException:
         raise
     except Exception as e:
+        logger.exception("create-order failed")
         raise HTTPException(status_code=500, detail=f"Error creating order: {str(e)}")
 
 
@@ -551,11 +607,18 @@ async def capture_payment(req: CapturePaymentRequest):
         "paypal_capture_id": capture_id,
     }
 
-    await subscriptions_collection.update_one(
-        {"user_id": req.user_id},
-        {"$set": sub_doc},
-        upsert=True,
-    )
+    try:
+        await subscriptions_collection.update_one(
+            {"user_id": req.user_id},
+            {"$set": sub_doc},
+            upsert=True,
+        )
+    except Exception as e:
+        logger.exception("capture-payment MongoDB update failed")
+        raise HTTPException(
+            status_code=503,
+            detail=f"Database error while activating subscription: {type(e).__name__}: {e}",
+        )
 
     return {
         "success": True,
@@ -678,4 +741,5 @@ async def get_payment_config():
     }
 
 if __name__ == "__main__":
-    uvicorn.run(app, host="0.0.0.0", port=8006)
+    _port = int(os.getenv("PORT", "8012"))
+    uvicorn.run(app, host="0.0.0.0", port=_port)

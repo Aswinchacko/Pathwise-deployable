@@ -24,7 +24,9 @@ app = FastAPI(
 )
 
 # MongoDB connection
-MONGODB_URL = os.getenv("MONGODB_URL", "mongodb://localhost:27017")
+MONGODB_URL = os.getenv("MONGODB_URL") or os.getenv(
+    "MONGODB_URI", "mongodb://localhost:27017"
+)
 try:
     client = AsyncIOMotorClient(MONGODB_URL)
     db = client.pathwise
@@ -1357,4 +1359,5 @@ async def delete_resume(resume_id: str):
         raise HTTPException(status_code=500, detail=f"Error deleting resume: {str(e)}")
 
 if __name__ == "__main__":
-    uvicorn.run(app, host="0.0.0.0", port=8005)
+    _port = int(os.getenv("PORT", "8005"))
+    uvicorn.run(app, host="0.0.0.0", port=_port)

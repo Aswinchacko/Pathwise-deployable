@@ -28,7 +28,7 @@ PathWise utilizes a Modern Microservices Architecture.
 | :--- | :--- | :--- | :--- |
 | **Dashboard (Frontend)** | 5173 | React, Vite | Main User Interface. |
 | **Roadmap API** | 8000 | Python, FastAPI | Dataset-based roadmap generation & retrieval. |
-| **Resume Parser** | 8001 | Python, FastAPI | Extracts data from PDF/DOCX resumes. |
+| **Resume Parser** | 8005 | Python, FastAPI | Extracts data from PDF/DOCX resumes. |
 | **Project Recommendation** | 5003 | Python, Flask | AI-driven project suggestions. |
 | **AI Learning Path** | 8003 | Python, FastAPI | Graph-based dynamic path generation. |
 | **Chatbot Service** | 8004 | Python, FastAPI | General purpose AI assistant. |

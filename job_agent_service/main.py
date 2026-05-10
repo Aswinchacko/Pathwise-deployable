@@ -596,6 +596,17 @@ async def root():
 
 @app.get("/health")
 async def health_check():
+    """
+    Minimal readiness/liveness endpoint for Docker healthchecks.
+    Keep this endpoint dependency-free so container health isn't affected by
+    optional external APIs or transient DB state.
+    """
+    return {"status": "ok"}
+
+
+@app.get("/health/details")
+async def health_details():
+    """Operational diagnostics for manual inspection."""
     return {
         "status": "healthy",
         "mongodb": "connected" if db else "disconnected",

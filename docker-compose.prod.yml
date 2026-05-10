@@ -1,7 +1,8 @@
-version: '3.8'
-
 # Production Docker Compose Configuration
 # Optimized for production deployment with better resource limits and health checks
+#
+# Requires repo-root `.env` for Mongo interpolation (${MONGO_USERNAME}, ${MONGO_PASSWORD}) and optionally FRONTEND_URL.
+# API keys and OAuth come from each service `env_file` (same layout as dev compose).
 
 services:
   mongodb:
@@ -45,18 +46,12 @@ services:
       dockerfile: Dockerfile
     container_name: pathwise-auth-prod
     restart: unless-stopped
+    env_file:
+      - ./auth_back/.env
     environment:
       - NODE_ENV=production
       - MONGODB_URI=mongodb://${MONGO_USERNAME}:${MONGO_PASSWORD}@mongodb:27017/pathwise?authSource=admin
-      - JWT_SECRET=${JWT_SECRET}
       - PORT=5000
-      - FRONTEND_URL=${FRONTEND_URL}
-      - GITHUB_CLIENT_ID=${GITHUB_CLIENT_ID}
-      - GITHUB_CLIENT_SECRET=${GITHUB_CLIENT_SECRET}
-      - LINKEDIN_CLIENT_ID=${LINKEDIN_CLIENT_ID}
-      - LINKEDIN_CLIENT_SECRET=${LINKEDIN_CLIENT_SECRET}
-      - GOOGLE_CLIENT_ID=${GOOGLE_CLIENT_ID}
-      - GOOGLE_CLIENT_SECRET=${GOOGLE_CLIENT_SECRET}
     depends_on:
       mongodb:
         condition: service_healthy
@@ -85,13 +80,13 @@ services:
       dockerfile: Dockerfile
     container_name: pathwise-roadmap-prod
     restart: unless-stopped
+    env_file:
+      - ./roadmap_api/.env
     environment:
       - MONGODB_URI=mongodb://${MONGO_USERNAME}:${MONGO_PASSWORD}@mongodb:27017/pathwise?authSource=admin
       - MONGODB_URL=mongodb://${MONGO_USERNAME}:${MONGO_PASSWORD}@mongodb:27017/pathwise?authSource=admin
       - PORT=8000
-      - GROQ_API_KEY=${GROQ_API_KEY}
       - MICROLEARNING_SERVICE_URL=http://microlearning-service:8008
-      - FRONTEND_URL=${FRONTEND_URL}
     depends_on:
       mongodb:
         condition: service_healthy
@@ -120,9 +115,10 @@ services:
       dockerfile: Dockerfile
     container_name: pathwise-chatbot-prod
     restart: unless-stopped
+    env_file:
+      - ./chatbot_service/.env
     environment:
       - MONGODB_URI=mongodb://${MONGO_USERNAME}:${MONGO_PASSWORD}@mongodb:27017/pathwise?authSource=admin
-      - GROQ_API_KEY=${GROQ_API_KEY}
       - PORT=8004
     depends_on:
       mongodb:
@@ -152,12 +148,10 @@ services:
       dockerfile: Dockerfile
     container_name: pathwise-jobs-prod
     restart: unless-stopped
+    env_file:
+      - ./job_agent_service/.env
     environment:
       - MONGODB_URI=mongodb://${MONGO_USERNAME}:${MONGO_PASSWORD}@mongodb:27017/pathwise?authSource=admin
-      - GROQ_API_KEY=${GROQ_API_KEY}
-      - RAPIDAPI_KEY=${RAPIDAPI_KEY}
-      - ADZUNA_APP_ID=${ADZUNA_APP_ID}
-      - ADZUNA_API_KEY=${ADZUNA_API_KEY}
       - PORT=5007
     depends_on:
       mongodb:
@@ -187,10 +181,11 @@ services:
       dockerfile: Dockerfile
     container_name: pathwise-mentors-prod
     restart: unless-stopped
+    env_file:
+      - ./linkedin_mentor_service/.env
     environment:
       - MONGODB_URI=mongodb://${MONGO_USERNAME}:${MONGO_PASSWORD}@mongodb:27017/pathwise?authSource=admin
       - PORT=8006
-      - FRONTEND_URL=${FRONTEND_URL}
     depends_on:
       mongodb:
         condition: service_healthy
@@ -219,6 +214,8 @@ services:
       dockerfile: Dockerfile
     container_name: pathwise-projects-prod
     restart: unless-stopped
+    env_file:
+      - ./project_recommendation_service/.env
     environment:
       - MONGODB_URI=mongodb://${MONGO_USERNAME}:${MONGO_PASSWORD}@mongodb:27017/pathwise?authSource=admin
       - PORT=8003
@@ -250,41 +247,10 @@ services:
       dockerfile: Dockerfile
     container_name: pathwise-resume-prod
     restart: unless-stopped
+    env_file:
+      - ./resume_parser/.env
     environment:
       - MONGODB_URI=mongodb://${MONGO_USERNAME}:${MONGO_PASSWORD}@mongodb:27017/pathwise?authSource=admin
-      - PORT=8007
-    depends_on:
-      mongodb:
-        condition: service_healthy
-    networks:
-      - pathwise-network
-    deploy:
-      resources:
-        limits:
-          cpus: '0.5'
-          memory: 512M
-    healthcheck:
-      test: ["CMD", "curl", "-f", "http://localhost:8007/health"]
-      interval: 30s
-      timeout: 10s
-      retries: 3
-      start_period: 40s
-    logging:
-      driver: "json-file"
-      options:
-        max-size: "10m"
-        max-file: "3"
-
-  subscription-service:
-    build:
-      context: ./subscription_service
-      dockerfile: Dockerfile
-    container_name: pathwise-subscription-prod
-    restart: unless-stopped
-    environment:
-      - MONGODB_URI=mongodb://${MONGO_USERNAME}:${MONGO_PASSWORD}@mongodb:27017/pathwise?authSource=admin
-      - RAZORPAY_KEY_ID=${RAZORPAY_KEY_ID}
-      - RAZORPAY_KEY_SECRET=${RAZORPAY_KEY_SECRET}
       - PORT=8005
     depends_on:
       mongodb:
@@ -308,17 +274,17 @@ services:
         max-size: "10m"
         max-file: "3"
 
-  resources-service:
+  subscription-service:
     build:
-      context: ./resources_service
+      context: ./subscription_service
       dockerfile: Dockerfile
-    container_name: pathwise-resources-prod
+    container_name: pathwise-subscription-prod
     restart: unless-stopped
+    env_file:
+      - ./subscription_service/.env
     environment:
-      - NODE_ENV=production
       - MONGODB_URI=mongodb://${MONGO_USERNAME}:${MONGO_PASSWORD}@mongodb:27017/pathwise?authSource=admin
-      - PORT=8001
-      - CORS_ORIGIN=${FRONTEND_URL}
+      - PORT=8012
     depends_on:
       mongodb:
         condition: service_healthy
@@ -330,7 +296,41 @@ services:
           cpus: '0.5'
           memory: 512M
     healthcheck:
-      test: ["CMD", "curl", "-f", "http://localhost:8001/health"]
+      test: ["CMD", "curl", "-f", "http://localhost:8012/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+  resources-service:
+    build:
+      context: ./resources_service
+      dockerfile: Dockerfile
+    container_name: pathwise-resources-prod
+    restart: unless-stopped
+    env_file:
+      - ./resources_service/.env
+    environment:
+      - NODE_ENV=production
+      - MONGODB_URI=mongodb://${MONGO_USERNAME}:${MONGO_PASSWORD}@mongodb:27017/pathwise?authSource=admin
+      - PORT=8010
+    depends_on:
+      mongodb:
+        condition: service_healthy
+    networks:
+      - pathwise-network
+    deploy:
+      resources:
+        limits:
+          cpus: '0.5'
+          memory: 512M
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8010/health"]
       interval: 30s
       timeout: 10s
       retries: 3
@@ -347,16 +347,15 @@ services:
       dockerfile: Dockerfile
     container_name: pathwise-microlearning-prod
     restart: unless-stopped
+    env_file:
+      - ./gamified_micro_learning/.env
     environment:
       - MONGODB_URL=mongodb://${MONGO_USERNAME}:${MONGO_PASSWORD}@mongodb:27017/pathwise?authSource=admin
       - DATABASE_NAME=pathwise
-      - JWT_SECRET=${JWT_SECRET}
-      - GROQ_API_KEY=${GROQ_API_KEY}
       - PORT=8008
       - HOST=0.0.0.0
       - DEBUG=false
       - ROADMAP_SERVICE_URL=http://roadmap-api:8000
-      - CORS_ORIGINS_STR=http://localhost:5173,http://localhost:3000,http://localhost,http://127.0.0.1,${FRONTEND_URL}
     depends_on:
       mongodb:
         condition: service_healthy

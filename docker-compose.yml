@@ -1,4 +1,5 @@
-version: '3.8'
+# Optional repo-root `.env` only for Compose interpolation (e.g. MONGO_USERNAME). Defaults use admin/changeme.
+# Service secrets and keys live in each folder `env_file` — Docker does not auto-read those unless listed below.
 
 services:
   # ==================== DATABASE ====================
@@ -33,18 +34,12 @@ services:
     restart: always
     ports:
       - "5000:5000"
+    env_file:
+      - ./auth_back/.env
     environment:
       - NODE_ENV=production
       - MONGODB_URI=mongodb://${MONGO_USERNAME:-admin}:${MONGO_PASSWORD:-changeme}@mongodb:27017/pathwise?authSource=admin
-      - JWT_SECRET=${JWT_SECRET}
       - PORT=5000
-      - FRONTEND_URL=${FRONTEND_URL:-http://localhost:5173}
-      - GITHUB_CLIENT_ID=${GITHUB_CLIENT_ID}
-      - GITHUB_CLIENT_SECRET=${GITHUB_CLIENT_SECRET}
-      - LINKEDIN_CLIENT_ID=${LINKEDIN_CLIENT_ID}
-      - LINKEDIN_CLIENT_SECRET=${LINKEDIN_CLIENT_SECRET}
-      - GOOGLE_CLIENT_ID=${GOOGLE_CLIENT_ID}
-      - GOOGLE_CLIENT_SECRET=${GOOGLE_CLIENT_SECRET}
     depends_on:
       mongodb:
         condition: service_healthy
@@ -65,13 +60,13 @@ services:
     restart: always
     ports:
       - "8000:8000"
+    env_file:
+      - ./roadmap_api/.env
     environment:
       - MONGODB_URI=mongodb://${MONGO_USERNAME:-admin}:${MONGO_PASSWORD:-changeme}@mongodb:27017/pathwise?authSource=admin
       - MONGODB_URL=mongodb://${MONGO_USERNAME:-admin}:${MONGO_PASSWORD:-changeme}@mongodb:27017/pathwise?authSource=admin
       - PORT=8000
-      - GROQ_API_KEY=${GROQ_API_KEY}
       - MICROLEARNING_SERVICE_URL=http://microlearning-service:8008
-      - FRONTEND_URL=${FRONTEND_URL:-http://localhost:5173}
     depends_on:
       mongodb:
         condition: service_healthy
@@ -92,9 +87,10 @@ services:
     restart: always
     ports:
       - "8004:8004"
+    env_file:
+      - ./chatbot_service/.env
     environment:
       - MONGODB_URI=mongodb://${MONGO_USERNAME:-admin}:${MONGO_PASSWORD:-changeme}@mongodb:27017/pathwise?authSource=admin
-      - GROQ_API_KEY=${GROQ_API_KEY}
       - PORT=8004
     depends_on:
       mongodb:
@@ -116,12 +112,10 @@ services:
     restart: always
     ports:
       - "5007:5007"
+    env_file:
+      - ./job_agent_service/.env
     environment:
       - MONGODB_URI=mongodb://${MONGO_USERNAME:-admin}:${MONGO_PASSWORD:-changeme}@mongodb:27017/pathwise?authSource=admin
-      - GROQ_API_KEY=${GROQ_API_KEY}
-      - RAPIDAPI_KEY=${RAPIDAPI_KEY}
-      - ADZUNA_APP_ID=${ADZUNA_APP_ID}
-      - ADZUNA_API_KEY=${ADZUNA_API_KEY}
       - PORT=5007
     depends_on:
       mongodb:
@@ -133,6 +127,7 @@ services:
       interval: 30s
       timeout: 10s
       retries: 3
+      start_period: 40s
 
   # LinkedIn Mentor Service (Python FastAPI) - Port 8006
   mentor-service:
@@ -143,10 +138,11 @@ services:
     restart: always
     ports:
       - "8006:8006"
+    env_file:
+      - ./linkedin_mentor_service/.env
     environment:
       - MONGODB_URI=mongodb://${MONGO_USERNAME:-admin}:${MONGO_PASSWORD:-changeme}@mongodb:27017/pathwise?authSource=admin
       - PORT=8006
-      - FRONTEND_URL=${FRONTEND_URL:-http://localhost:5173}
     depends_on:
       mongodb:
         condition: service_healthy
@@ -167,8 +163,11 @@ services:
     restart: always
     ports:
       - "8003:8003"
+    env_file:
+      - ./project_recommendation_service/.env
     environment:
       - MONGODB_URI=mongodb://${MONGO_USERNAME:-admin}:${MONGO_PASSWORD:-changeme}@mongodb:27017/pathwise?authSource=admin
+      # Override .env PORT=5003 — nginx/upstream expect 8003 in containers
       - PORT=8003
     depends_on:
       mongodb:
@@ -181,7 +180,7 @@ services:
       timeout: 10s
       retries: 3
 
-  # Resume Parser (Python FastAPI) - Port 8007
+  # Resume Parser (Python FastAPI) — PORT=8005 matches main.py default and Vite dev proxy
   resume-parser:
     build:
       context: ./resume_parser
@@ -189,34 +188,11 @@ services:
     container_name: pathwise-resume
     restart: always
     ports:
-      - "8007:8007"
-    environment:
-      - MONGODB_URI=mongodb://${MONGO_USERNAME:-admin}:${MONGO_PASSWORD:-changeme}@mongodb:27017/pathwise?authSource=admin
-      - PORT=8007
-    depends_on:
-      mongodb:
-        condition: service_healthy
-    networks:
-      - pathwise-network
-    healthcheck:
-      test: ["CMD", "curl", "-f", "http://localhost:8007/health"]
-      interval: 30s
-      timeout: 10s
-      retries: 3
-
-  # Subscription Service (Python FastAPI) - Port 8005
-  subscription-service:
-    build:
-      context: ./subscription_service
-      dockerfile: Dockerfile
-    container_name: pathwise-subscription
-    restart: always
-    ports:
       - "8005:8005"
+    env_file:
+      - ./resume_parser/.env
     environment:
       - MONGODB_URI=mongodb://${MONGO_USERNAME:-admin}:${MONGO_PASSWORD:-changeme}@mongodb:27017/pathwise?authSource=admin
-      - RAZORPAY_KEY_ID=${RAZORPAY_KEY_ID}
-      - RAZORPAY_KEY_SECRET=${RAZORPAY_KEY_SECRET}
       - PORT=8005
     depends_on:
       mongodb:
@@ -229,7 +205,33 @@ services:
       timeout: 10s
       retries: 3
 
-  # Resources Service (Node.js) - Port 8001
+  # Subscription Service (Python FastAPI) - Port 8012
+  subscription-service:
+    build:
+      context: ./subscription_service
+      dockerfile: Dockerfile
+    container_name: pathwise-subscription
+    restart: always
+    ports:
+      - "8012:8012"
+    env_file:
+      - ./subscription_service/.env
+    environment:
+      - MONGODB_URI=mongodb://${MONGO_USERNAME:-admin}:${MONGO_PASSWORD:-changeme}@mongodb:27017/pathwise?authSource=admin
+      - MONGODB_URL=mongodb://${MONGO_USERNAME:-admin}:${MONGO_PASSWORD:-changeme}@mongodb:27017/pathwise?authSource=admin
+      - PORT=8012
+    depends_on:
+      mongodb:
+        condition: service_healthy
+    networks:
+      - pathwise-network
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8012/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+  # Resources Service (Node.js) — matches resources_service `.env` PORT=8010 (server.js fallback is 8006)
   resources-service:
     build:
       context: ./resources_service
@@ -237,19 +239,20 @@ services:
     container_name: pathwise-resources
     restart: always
     ports:
-      - "8001:8001"
+      - "8010:8010"
+    env_file:
+      - ./resources_service/.env
     environment:
       - NODE_ENV=production
       - MONGODB_URI=mongodb://${MONGO_USERNAME:-admin}:${MONGO_PASSWORD:-changeme}@mongodb:27017/pathwise?authSource=admin
-      - PORT=8001
-      - CORS_ORIGIN=${FRONTEND_URL:-http://localhost:5173}
+      - PORT=8010
     depends_on:
       mongodb:
         condition: service_healthy
     networks:
       - pathwise-network
     healthcheck:
-      test: ["CMD", "curl", "-f", "http://localhost:8001/health"]
+      test: ["CMD", "curl", "-f", "http://localhost:8010/health"]
       interval: 30s
       timeout: 10s
       retries: 3
@@ -263,16 +266,15 @@ services:
     restart: always
     ports:
       - "8008:8008"
+    env_file:
+      - ./gamified_micro_learning/.env
     environment:
       - MONGODB_URL=mongodb://${MONGO_USERNAME:-admin}:${MONGO_PASSWORD:-changeme}@mongodb:27017/pathwise?authSource=admin
       - DATABASE_NAME=pathwise
-      - JWT_SECRET=${JWT_SECRET}
-      - GROQ_API_KEY=${GROQ_API_KEY}
       - PORT=8008
       - HOST=0.0.0.0
       - DEBUG=false
       - ROADMAP_SERVICE_URL=http://roadmap-api:8000
-      - CORS_ORIGINS_STR=http://localhost:5173,http://localhost:3000,http://localhost,http://127.0.0.1,${FRONTEND_URL:-http://localhost:5173}
     depends_on:
       mongodb:
         condition: service_healthy
