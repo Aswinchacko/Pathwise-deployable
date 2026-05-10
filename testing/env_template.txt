@@ -1,0 +1,11 @@
+# Test Configuration Environment Variables
+
+# Application URL
+BASE_URL=http://localhost:5173
+
+# Google Test Account Credentials
+GOOGLE_PASSWORD=your_google_password_here
+
+# Test Settings
+HEADLESS=False
+

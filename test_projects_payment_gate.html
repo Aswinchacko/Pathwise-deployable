@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test Projects Payment Gateway</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            padding: 2rem;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+        }
+        
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            padding: 2rem;
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.2);
+        }
+        
+        h1 {
+            text-align: center;
+            color: #1e293b;
+            margin-bottom: 1rem;
+        }
+        
+        .description {
+            text-align: center;
+            color: #64748b;
+            margin-bottom: 2rem;
+        }
+        
+        .test-section {
+            background: #f8fafc;
+            padding: 1.5rem;
+            border-radius: 12px;
+            margin-bottom: 1.5rem;
+            border: 2px solid #e2e8f0;
+        }
+        
+        .test-section h2 {
+            font-size: 1.25rem;
+            color: #1e293b;
+            margin-bottom: 1rem;
+        }
+        
+        .button-group {
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+        }
+        
+        button {
+            padding: 0.75rem 1.5rem;
+            border: none;
+            border-radius: 10px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-size: 0.95rem;
+        }
+        
+        .btn-primary {
+            background: linear-gradient(135deg, #6366f1, #4f46e5);
+            color: white;
+            box-shadow: 0 4px 12px rgba(99, 102, 241, 0.3);
+        }
+        
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 16px rgba(99, 102, 241, 0.4);
+        }
+        
+        .btn-secondary {
+            background: #f1f5f9;
+            color: #475569;
+            border: 1px solid #e2e8f0;
+        }
+        
+        .btn-secondary:hover {
+            background: #e2e8f0;
+        }
+        
+        .btn-danger {
+            background: linear-gradient(135deg, #ef4444, #dc2626);
+            color: white;
+        }
+        
+        .btn-danger:hover {
+            transform: translateY(-2px);
+        }
+        
+        .status {
+            padding: 1rem;
+            border-radius: 8px;
+            margin-top: 1rem;
+            font-weight: 500;
+        }
+        
+        .status.success {
+            background: #d1fae5;
+            color: #065f46;
+            border: 1px solid #10b981;
+        }
+        
+        .status.info {
+            background: #dbeafe;
+            color: #1e40af;
+            border: 1px solid #3b82f6;
+        }
+        
+        .status.error {
+            background: #fee2e2;
+            color: #991b1b;
+            border: 1px solid #ef4444;
+        }
+        
+        .info-box {
+            background: #fef3c7;
+            border: 2px solid #fbbf24;
+            padding: 1rem;
+            border-radius: 8px;
+            margin-bottom: 1.5rem;
+        }
+        
+        .info-box strong {
+            color: #92400e;
+        }
+        
+        code {
+            background: #1e293b;
+            color: #10b981;
+            padding: 0.25rem 0.5rem;
+            border-radius: 4px;
+            font-family: 'Courier New', monospace;
+        }
+        
+        .features {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            margin-top: 1rem;
+        }
+        
+        .feature {
+            background: white;
+            padding: 1rem;
+            border-radius: 8px;
+            border: 1px solid #e2e8f0;
+        }
+        
+        .feature h3 {
+            font-size: 1rem;
+            color: #6366f1;
+            margin-bottom: 0.5rem;
+        }
+        
+        .feature p {
+            font-size: 0.9rem;
+            color: #64748b;
+            margin: 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🚀 Projects Payment Gateway Test</h1>
+        <p class="description">Test the Razorpay payment gateway integration for the Projects page</p>
+        
+        <div class="info-box">
+            <strong>⚠️ Important:</strong> Make sure the subscription service is running on port <code>8005</code> before testing the payment gateway.
+        </div>
+        
+        <!-- Status Display -->
+        <div class="test-section">
+            <h2>📊 Current Status</h2>
+            <div id="currentStatus" class="status info">
+                Checking access status...
+            </div>
+        </div>
+        
+        <!-- Test Controls -->
+        <div class="test-section">
+            <h2>🔧 Test Controls</h2>
+            <div class="button-group">
+                <button class="btn-primary" onclick="openProjectsPage()">
+                    🎯 Open Projects Page
+                </button>
+                <button class="btn-secondary" onclick="checkStatus()">
+                    🔍 Check Access Status
+                </button>
+                <button class="btn-danger" onclick="clearAccess()">
+                    🗑️ Clear Access (Reset)
+                </button>
+            </div>
+        </div>
+        
+        <!-- Subscription Service Test -->
+        <div class="test-section">
+            <h2>🔌 Subscription Service Test</h2>
+            <div class="button-group">
+                <button class="btn-primary" onclick="testSubscriptionService()">
+                    Test API Connection
+                </button>
+                <button class="btn-secondary" onclick="testPlans()">
+                    Fetch Plans
+                </button>
+            </div>
+            <div id="serviceStatus"></div>
+        </div>
+        
+        <!-- Features Overview -->
+        <div class="test-section">
+            <h2>✨ Payment Gateway Features</h2>
+            <div class="features">
+                <div class="feature">
+                    <h3>🎨 Responsive Design</h3>
+                    <p>Works perfectly on mobile, tablet, and desktop</p>
+                </div>
+                <div class="feature">
+                    <h3>💳 Razorpay Integration</h3>
+                    <p>Secure payment processing with Razorpay</p>
+                </div>
+                <div class="feature">
+                    <h3>📱 Two Plans</h3>
+                    <p>Pro (₹799) and Enterprise (₹2999)</p>
+                </div>
+                <div class="feature">
+                    <h3>🔒 Access Control</h3>
+                    <p>Projects page locked until payment</p>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Instructions -->
+        <div class="test-section">
+            <h2>📝 Testing Instructions</h2>
+            <ol style="color: #475569; line-height: 1.8;">
+                <li>Ensure subscription service is running: <code>python subscription_service/main.py</code></li>
+                <li>Click "Test API Connection" to verify the service is accessible</li>
+                <li>Click "Open Projects Page" to access the Projects page</li>
+                <li>You should see the payment gateway modal</li>
+                <li>Select a plan (Pro or Enterprise)</li>
+                <li>Click "Continue to Payment" to open Razorpay</li>
+                <li>Complete the payment (use test credentials if in test mode)</li>
+                <li>After successful payment, you'll get access to the Projects page</li>
+            </ol>
+        </div>
+    </div>
+
+    <script>
+        // Check current access status
+        function checkStatus() {
+            const hasAccess = localStorage.getItem('projectsAccess') === 'true';
+            const plan = localStorage.getItem('subscriptionPlan');
+            const statusDiv = document.getElementById('currentStatus');
+            
+            if (hasAccess) {
+                statusDiv.className = 'status success';
+                statusDiv.innerHTML = `✅ <strong>Access Granted!</strong><br>Subscription Plan: ${plan || 'Unknown'}<br>You can access the Projects page.`;
+            } else {
+                statusDiv.className = 'status error';
+                statusDiv.innerHTML = '🔒 <strong>Access Denied</strong><br>No active subscription found. Payment required to access Projects page.';
+            }
+        }
+        
+        // Clear access (for testing)
+        function clearAccess() {
+            localStorage.removeItem('projectsAccess');
+            localStorage.removeItem('subscriptionPlan');
+            checkStatus();
+            alert('✅ Access cleared! You can now test the payment gateway again.');
+        }
+        
+        // Open projects page
+        function openProjectsPage() {
+            window.open('http://localhost:5173/projects', '_blank');
+        }
+        
+        // Test subscription service
+        async function testSubscriptionService() {
+            const statusDiv = document.getElementById('serviceStatus');
+            statusDiv.innerHTML = '<div class="status info">🔄 Testing API connection...</div>';
+            
+            try {
+                const response = await fetch('http://localhost:8005/health');
+                const data = await response.json();
+                
+                if (response.ok) {
+                    statusDiv.innerHTML = '<div class="status success">✅ <strong>API Connected!</strong><br>Service: ' + data.status + '<br>Timestamp: ' + data.timestamp + '</div>';
+                } else {
+                    statusDiv.innerHTML = '<div class="status error">❌ <strong>API Error</strong><br>Status: ' + response.status + '</div>';
+                }
+            } catch (error) {
+                statusDiv.innerHTML = '<div class="status error">❌ <strong>Connection Failed</strong><br>Make sure subscription service is running on port 8005<br>Error: ' + error.message + '</div>';
+            }
+        }
+        
+        // Test plans endpoint
+        async function testPlans() {
+            const statusDiv = document.getElementById('serviceStatus');
+            statusDiv.innerHTML = '<div class="status info">🔄 Fetching subscription plans...</div>';
+            
+            try {
+                const response = await fetch('http://localhost:8005/api/subscription/plans');
+                const data = await response.json();
+                
+                if (response.ok) {
+                    const plansList = data.map(p => `<li><strong>${p.name}</strong>: ₹${p.price/100} (${p.description})</li>`).join('');
+                    statusDiv.innerHTML = '<div class="status success">✅ <strong>Plans Loaded!</strong><br><ul style="margin: 0.5rem 0 0 1rem;">' + plansList + '</ul></div>';
+                } else {
+                    statusDiv.innerHTML = '<div class="status error">❌ <strong>Failed to load plans</strong><br>Status: ' + response.status + '</div>';
+                }
+            } catch (error) {
+                statusDiv.innerHTML = '<div class="status error">❌ <strong>Connection Failed</strong><br>Error: ' + error.message + '</div>';
+            }
+        }
+        
+        // Check status on page load
+        checkStatus();
+    </script>
+</body>
+</html>
+

@@ -1,0 +1,31 @@
+{
+  "name": "pathwise-selenium-tests",
+  "version": "1.0.0",
+  "description": "Selenium tests for PathWise login",
+  "main": "index.js",
+  "scripts": {
+    "test": "mocha --timeout 60000",
+    "test:google": "mocha tests/test_google_login.js --timeout 60000",
+    "test:email": "mocha tests/test_email_login.js --timeout 60000",
+    "test:navigation": "mocha tests/test_navigation.js --timeout 60000",
+    "test:all": "mocha tests/*.js --timeout 60000"
+  },
+  "keywords": [
+    "selenium",
+    "testing",
+    "automation"
+  ],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "selenium-webdriver": "^4.15.0",
+    "chromedriver": "^119.0.1",
+    "dotenv": "^16.3.1"
+  },
+  "devDependencies": {
+    "mocha": "^10.2.0",
+    "chai": "^4.3.10",
+    "mochawesome": "^7.1.3"
+  }
+}
+

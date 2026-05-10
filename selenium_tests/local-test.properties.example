@@ -1,0 +1,3 @@
+# Copy to local-test.properties (gitignored) if you run tests from the IDE without env vars.
+PATHWISE_TEST_EMAIL=Aswinchacko@gmail.com
+PATHWISE_TEST_PASSWORD=Aswin@123

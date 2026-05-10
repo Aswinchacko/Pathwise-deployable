@@ -1,0 +1,121 @@
+[
+  {
+    "title": "Building a Simple Web Scraper with Python and BeautifulSoup",
+    "description": "Create a simple web scraper using Python and BeautifulSoup to practice web scraping techniques and data extraction from websites. This project will help reinforce understanding of web development, data extraction, and Python programming.",
+    "difficulty": "intermediate",
+    "skills": [
+      "Python",
+      "BeautifulSoup"
+    ],
+    "duration": "2-4 weeks",
+    "category": "data-science",
+    "id": 1,
+    "rating": 4.5,
+    "students": 0,
+    "topics": [
+      "foundations"
+    ],
+    "unlocked": true,
+    "started": false,
+    "phase": "Foundations",
+    "created_at": "2026-03-30T11:56:01.436937",
+    "source": "ai-generated"
+  },
+  {
+    "title": "Quiz Game",
+    "description": "Create a Quiz game that tests users' knowledge in a specific domain. Implement features such as question generation, scoring, and user input validation. Use HTML, CSS, and JavaScript to design the game.",
+    "difficulty": "advanced",
+    "skills": [
+      "HTML",
+      "CSS",
+      "JavaScript",
+      "JSON",
+      "Local Storage"
+    ],
+    "duration": "1-2 months",
+    "category": "web-dev",
+    "id": 2,
+    "rating": 4.5,
+    "students": 0,
+    "topics": [
+      "foundations"
+    ],
+    "unlocked": true,
+    "started": false,
+    "phase": "Foundations",
+    "created_at": "2026-03-30T11:56:01.438933",
+    "source": "ai-generated"
+  },
+  {
+    "title": "Personal Website",
+    "description": "Build a personal website using HTML, CSS, and JavaScript to practice basic web development skills. This project will help reinforce understanding of HTML structure, CSS styling, and JavaScript functionality.",
+    "difficulty": "beginner",
+    "skills": [
+      "HTML",
+      "CSS",
+      "JavaScript",
+      "Responsive Web Design"
+    ],
+    "duration": "1-2 weeks",
+    "category": "web-dev",
+    "id": 3,
+    "rating": 4.5,
+    "students": 0,
+    "topics": [
+      "foundations"
+    ],
+    "unlocked": true,
+    "started": false,
+    "phase": "Foundations",
+    "created_at": "2026-03-30T12:07:47.385364",
+    "source": "ai-generated"
+  },
+  {
+    "title": "To-Do List App",
+    "description": "Create a simple to-do list app using JavaScript, HTML, and CSS. This project will help apply skills learned in the Foundations phase, including event handling, DOM manipulation, and local storage.",
+    "difficulty": "intermediate",
+    "skills": [
+      "JavaScript",
+      "HTML",
+      "CSS",
+      "Local Storage"
+    ],
+    "duration": "2-4 weeks",
+    "category": "web-dev",
+    "id": 4,
+    "rating": 4.5,
+    "students": 0,
+    "topics": [
+      "foundations"
+    ],
+    "unlocked": true,
+    "started": false,
+    "phase": "Foundations",
+    "created_at": "2026-03-30T12:07:47.429265",
+    "source": "ai-generated"
+  },
+  {
+    "title": "Weather API Integration",
+    "description": "Integrate a weather API into a web application using JavaScript and HTML. This project will help practice API calls, data parsing, and rendering, while reinforcing skills learned in the Foundations phase.",
+    "difficulty": "advanced",
+    "skills": [
+      "JavaScript",
+      "API Calls",
+      "Data Parsing",
+      "HTML"
+    ],
+    "duration": "1-2 months",
+    "category": "web-dev",
+    "id": 5,
+    "rating": 4.5,
+    "students": 0,
+    "topics": [
+      "foundations"
+    ],
+    "unlocked": true,
+    "started": false,
+    "phase": "Foundations",
+    "created_at": "2026-03-30T12:07:47.500612",
+    "source": "ai-generated"
+  }
+]

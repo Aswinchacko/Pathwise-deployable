@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PathWise Payment Flow Test</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            margin: 0;
+            padding: 20px;
+            background: #f8fafc;
+        }
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 12px;
+            padding: 30px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+        }
+        .test-section {
+            margin-bottom: 30px;
+            padding: 20px;
+            border: 1px solid #e5e7eb;
+            border-radius: 8px;
+        }
+        .test-section h3 {
+            margin-top: 0;
+            color: #111827;
+        }
+        .form-group {
+            margin-bottom: 15px;
+        }
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 500;
+            color: #374151;
+        }
+        .form-group input, .form-group select {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #d1d5db;
+            border-radius: 6px;
+            font-size: 14px;
+        }
+        .btn {
+            background: #6366f1;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 500;
+        }
+        .btn:hover {
+            background: #5856eb;
+        }
+        .result {
+            margin-top: 15px;
+            padding: 15px;
+            border-radius: 6px;
+            font-family: monospace;
+            font-size: 12px;
+            white-space: pre-wrap;
+        }
+        .success {
+            background: #d1fae5;
+            color: #065f46;
+            border: 1px solid #a7f3d0;
+        }
+        .error {
+            background: #fee2e2;
+            color: #991b1b;
+            border: 1px solid #fca5a5;
+        }
+        .info {
+            background: #dbeafe;
+            color: #1e40af;
+            border: 1px solid #93c5fd;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>PathWise Payment Flow Test</h1>
+        <p>Test the subscription service and payment processing flow.</p>
+
+        <!-- Test 1: Get Subscription Plans -->
+        <div class="test-section">
+            <h3>1. Get Subscription Plans</h3>
+            <button class="btn" onclick="testGetPlans()">Get Plans</button>
+            <div id="plansResult" class="result" style="display: none;"></div>
+        </div>
+
+        <!-- Test 2: Get User Subscription -->
+        <div class="test-section">
+            <h3>2. Get User Subscription</h3>
+            <div class="form-group">
+                <label>User ID:</label>
+                <input type="text" id="userId" value="test_user_123" placeholder="Enter user ID">
+            </div>
+            <button class="btn" onclick="testGetUserSubscription()">Get User Subscription</button>
+            <div id="userSubscriptionResult" class="result" style="display: none;"></div>
+        </div>
+
+        <!-- Test 3: Create Payment Order -->
+        <div class="test-section">
+            <h3>3. Create Payment Order</h3>
+            <div class="form-group">
+                <label>User ID:</label>
+                <input type="text" id="orderUserId" value="test_user_123">
+            </div>
+            <div class="form-group">
+                <label>Plan:</label>
+                <select id="planSelect">
+                    <option value="premium">Premium (₹99/month)</option>
+                    <option value="enterprise">Enterprise (₹2999/month)</option>
+                </select>
+            </div>
+            <button class="btn" onclick="testCreateOrder()">Create Order</button>
+            <div id="orderResult" class="result" style="display: none;"></div>
+        </div>
+
+        <!-- Test 4: Process Payment -->
+        <div class="test-section">
+            <h3>4. Process Payment (Mock)</h3>
+            <div class="form-group">
+                <label>User ID:</label>
+                <input type="text" id="paymentUserId" value="test_user_123">
+            </div>
+            <div class="form-group">
+                <label>Plan:</label>
+                <select id="paymentPlanSelect">
+                    <option value="premium">Premium (₹99/month)</option>
+                    <option value="enterprise">Enterprise (₹2999/month)</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>Card Number:</label>
+                <input type="text" id="cardNumber" value="4242424242424242" placeholder="1234 5678 9012 3456">
+            </div>
+            <div class="form-group">
+                <label>Expiry Month:</label>
+                <input type="text" id="expiryMonth" value="12" placeholder="MM">
+            </div>
+            <div class="form-group">
+                <label>Expiry Year:</label>
+                <input type="text" id="expiryYear" value="25" placeholder="YY">
+            </div>
+            <div class="form-group">
+                <label>CVV:</label>
+                <input type="text" id="cvv" value="123" placeholder="123">
+            </div>
+            <div class="form-group">
+                <label>Cardholder Name:</label>
+                <input type="text" id="cardholderName" value="John Doe" placeholder="John Doe">
+            </div>
+            <div class="form-group">
+                <label>Email:</label>
+                <input type="email" id="email" value="john@example.com" placeholder="john@example.com">
+            </div>
+            <div class="form-group">
+                <label>Phone:</label>
+                <input type="tel" id="phone" value="+919876543210" placeholder="+919876543210">
+            </div>
+            <button class="btn" onclick="testProcessPayment()">Process Payment</button>
+            <div id="paymentResult" class="result" style="display: none;"></div>
+        </div>
+
+        <!-- Test 5: Check Feature Access -->
+        <div class="test-section">
+            <h3>5. Check Feature Access</h3>
+            <div class="form-group">
+                <label>User ID:</label>
+                <input type="text" id="featureUserId" value="test_user_123">
+            </div>
+            <div class="form-group">
+                <label>Feature:</label>
+                <select id="featureSelect">
+                    <option value="roadmaps">Roadmaps</option>
+                    <option value="projects">Projects</option>
+                    <option value="resources">Resources</option>
+                    <option value="opportunities">Opportunities</option>
+                    <option value="mentorship">Mentorship</option>
+                </select>
+            </div>
+            <button class="btn" onclick="testFeatureAccess()">Check Access</button>
+            <div id="featureResult" class="result" style="display: none;"></div>
+        </div>
+    </div>
+
+    <script>
+        const API_BASE = 'http://localhost:8006/api/subscription';
+
+        function showResult(elementId, data, type = 'info') {
+            const element = document.getElementById(elementId);
+            element.style.display = 'block';
+            element.className = `result ${type}`;
+            element.textContent = JSON.stringify(data, null, 2);
+        }
+
+        async function testGetPlans() {
+            try {
+                const response = await fetch(`${API_BASE}/plans`);
+                const data = await response.json();
+                showResult('plansResult', data, response.ok ? 'success' : 'error');
+            } catch (error) {
+                showResult('plansResult', { error: error.message }, 'error');
+            }
+        }
+
+        async function testGetUserSubscription() {
+            try {
+                const userId = document.getElementById('userId').value;
+                const response = await fetch(`${API_BASE}/user/${userId}`);
+                const data = await response.json();
+                showResult('userSubscriptionResult', data, response.ok ? 'success' : 'error');
+            } catch (error) {
+                showResult('userSubscriptionResult', { error: error.message }, 'error');
+            }
+        }
+
+        async function testCreateOrder() {
+            try {
+                const userId = document.getElementById('orderUserId').value;
+                const plan = document.getElementById('planSelect').value;
+                
+                const response = await fetch(`${API_BASE}/create-order`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ user_id: userId, plan: plan })
+                });
+                const data = await response.json();
+                showResult('orderResult', data, response.ok ? 'success' : 'error');
+            } catch (error) {
+                showResult('orderResult', { error: error.message }, 'error');
+            }
+        }
+
+        async function testProcessPayment() {
+            try {
+                const userId = document.getElementById('paymentUserId').value;
+                const plan = document.getElementById('paymentPlanSelect').value;
+                
+                const paymentData = {
+                    user_id: userId,
+                    plan: plan,
+                    payment_method: 'card',
+                    card_number: document.getElementById('cardNumber').value,
+                    expiry_month: document.getElementById('expiryMonth').value,
+                    expiry_year: document.getElementById('expiryYear').value,
+                    cvv: document.getElementById('cvv').value,
+                    cardholder_name: document.getElementById('cardholderName').value,
+                    email: document.getElementById('email').value,
+                    phone: document.getElementById('phone').value
+                };
+
+                const response = await fetch(`${API_BASE}/process-payment`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(paymentData)
+                });
+                const data = await response.json();
+                showResult('paymentResult', data, response.ok ? 'success' : 'error');
+            } catch (error) {
+                showResult('paymentResult', { error: error.message }, 'error');
+            }
+        }
+
+        async function testFeatureAccess() {
+            try {
+                const userId = document.getElementById('featureUserId').value;
+                const feature = document.getElementById('featureSelect').value;
+                
+                const response = await fetch(`${API_BASE}/feature-access/${userId}/${feature}`);
+                const data = await response.json();
+                showResult('featureResult', data, response.ok ? 'success' : 'error');
+            } catch (error) {
+                showResult('featureResult', { error: error.message }, 'error');
+            }
+        }
+
+        // Auto-test on load
+        window.onload = function() {
+            console.log('Payment Flow Test Page Loaded');
+            console.log('Make sure the subscription service is running on http://localhost:8006');
+        };
+    </script>
+</body>
+</html>

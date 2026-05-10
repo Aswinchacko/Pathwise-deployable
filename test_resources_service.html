@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Resources Service Test</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; }
+        .test { margin: 10px 0; padding: 10px; border: 1px solid #ccc; }
+        .success { background-color: #d4edda; border-color: #c3e6cb; }
+        .error { background-color: #f8d7da; border-color: #f5c6cb; }
+        .loading { background-color: #fff3cd; border-color: #ffeaa7; }
+        pre { background-color: #f8f9fa; padding: 10px; overflow-x: auto; }
+    </style>
+</head>
+<body>
+    <h1>🧪 Resources Service Test (Port 8006)</h1>
+    
+    <div id="results"></div>
+    
+    <button onclick="runTests()">Run Tests</button>
+    
+    <script>
+        const baseURL = 'http://localhost:8006';
+        
+        function addResult(title, status, data) {
+            const resultsDiv = document.getElementById('results');
+            const testDiv = document.createElement('div');
+            testDiv.className = `test ${status}`;
+            
+            let statusText = status === 'success' ? '✅ PASSED' : 
+                           status === 'error' ? '❌ FAILED' : '⏳ LOADING';
+            
+            testDiv.innerHTML = `
+                <h3>${statusText} - ${title}</h3>
+                <pre>${JSON.stringify(data, null, 2)}</pre>
+            `;
+            
+            resultsDiv.appendChild(testDiv);
+        }
+        
+        async function testEndpoint(path, method = 'GET', data = null) {
+            try {
+                const options = {
+                    method: method,
+                    headers: {
+                        'Content-Type': 'application/json'
+                    }
+                };
+                
+                if (data) {
+                    options.body = JSON.stringify(data);
+                }
+                
+                const response = await fetch(`${baseURL}${path}`, options);
+                const result = await response.json();
+                
+                return {
+                    status: response.status,
+                    data: result
+                };
+            } catch (error) {
+                return {
+                    status: 'error',
+                    data: { error: error.message }
+                };
+            }
+        }
+        
+        async function runTests() {
+            document.getElementById('results').innerHTML = '';
+            
+            // Test health endpoint
+            addResult('Health Endpoint', 'loading', 'Testing...');
+            const health = await testEndpoint('/health');
+            addResult('Health Endpoint', health.status === 200 ? 'success' : 'error', health.data);
+            
+            // Test scraping endpoint
+            addResult('Scraping Endpoint', 'loading', 'Testing...');
+            const scraping = await testEndpoint('/api/scraping/resources', 'POST', {
+                query: 'React tutorial',
+                maxResults: 3
+            });
+            addResult('Scraping Endpoint', scraping.status === 200 ? 'success' : 'error', scraping.data);
+            
+            // Test resources endpoint
+            addResult('Resources Endpoint', 'loading', 'Testing...');
+            const resources = await testEndpoint('/api/resources');
+            addResult('Resources Endpoint', resources.status === 200 ? 'success' : 'error', resources.data);
+            
+            // Test search endpoint
+            addResult('Search Endpoint', 'loading', 'Testing...');
+            const search = await testEndpoint('/api/resources/search?q=React');
+            addResult('Search Endpoint', search.status === 200 ? 'success' : 'error', search.data);
+        }
+        
+        // Auto-run tests on page load
+        window.onload = runTests;
+    </script>
+</body>
+</html>

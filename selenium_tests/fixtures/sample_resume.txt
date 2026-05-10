@@ -1,0 +1,16 @@
+﻿JANE DOE
+Software Engineer
+Email: jane.doe@example.com | Phone: +1-555-0100
+
+SUMMARY
+Experienced software engineer focused on web applications and APIs.
+
+EXPERIENCE
+Acme Corp - Software Engineer (2021-Present)
+- Built REST APIs with Python and Node.js
+
+EDUCATION
+B.S. Computer Science - Example University (2020)
+
+SKILLS
+Python, JavaScript, React, MongoDB, Git
